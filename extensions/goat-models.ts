@@ -90,6 +90,8 @@ export default function (pi: ExtensionAPI) {
       const RESET = "✖ Clear search";
       const PREV = "◀ Previous page";
       const NEXT = "Next page ▶";
+      const HEADER =
+        "INT = Intelligence · SPD = Tokens/s · $ = Input / Output (per 1M)";
 
       let searchQuery = "";
       let pageState = 0;
@@ -159,6 +161,13 @@ export default function (pi: ExtensionAPI) {
         const selectOptions: string[] = [];
 
         /*
+         * Column legend, shown on the first screen only
+         */
+        if (page === 0) {
+          selectOptions.push(HEADER);
+        }
+
+        /*
          * Search option: shown on the first screen only
          */
         if (!searchQuery) {
@@ -181,13 +190,16 @@ export default function (pi: ExtensionAPI) {
           `🐐 COMMAND CODE GOAT MODELS (${page + 1}/${pages.length})` +
             (searchQuery
               ? ` · "${searchQuery}"`
-              : "") +
-            "\nINT = Intelligence · SPD = Tokens/s · $ = Input / Output (per 1M)",
+              : ""),
           selectOptions,
         );
 
         if (!label) {
           return;
+        }
+
+        if (label === HEADER) {
+          continue;
         }
 
         if (label === SEARCH) {
