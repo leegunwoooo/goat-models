@@ -1,8 +1,8 @@
 import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
 
 /*
- * 모델 목록은 models.json에서 로드한다.
- * 목록 수정 시 이 파일 대신 models.json만 바꾸면 된다.
+ * Model list is loaded from models.json.
+ * To update the list, edit models.json only — no need to touch this file.
  */
 import models from "./models.json";
 
@@ -17,7 +17,7 @@ interface GoatModel {
 const MODELS: readonly GoatModel[] = models;
 
 /*
- * 한 화면에 보여줄 모델 수
+ * Models shown per screen
  */
 const PAGE_SIZE = 12;
 
@@ -37,8 +37,8 @@ export default function (pi: ExtensionAPI) {
 
     handler: async (_args, ctx) => {
       /*
-       * Command Code의 모델은 전부 provider = commandcode
-       * modelId만 --list-models의 model 컬럼을 사용한다.
+       * All Command Code models use provider = commandcode.
+       * modelId comes from the model column of --list-models.
        */
       const available = MODELS
         .map(
@@ -75,21 +75,21 @@ export default function (pi: ExtensionAPI) {
       }
 
       /*
-       * select()에는 문자열 배열만 전달한다.
-       * 객체를 value로 넣으면 [object Object]가 출력될 수 있다.
+       * select() takes only an array of strings.
+       * Passing objects as values can render [object Object].
        *
-       * 페이지네이션:
-       * 한 화면에 PAGE_SIZE개만 보여주고
-       * 이전/다음 페이지로 이동하며 선택한다.
+       * Pagination:
+       * Shows PAGE_SIZE models per screen and
+       * moves with Previous/Next page options.
        *
-       * 검색:
-       * 목록 첫 화면에서 "🔍 모델 검색"을 선택하면
-       * 이름/모델ID 기준 부분일치로 필터링한다.
+       * Search:
+       * Choosing "🔍 Search models" on the first screen
+       * filters by partial match on name/modelId.
        */
-      const SEARCH = "🔍 모델 검색";
-      const RESET = "✖ 검색 초기화";
-      const PREV = "◀ 이전 페이지";
-      const NEXT = "다음 페이지 ▶";
+      const SEARCH = "🔍 Search models";
+      const RESET = "✖ Clear search";
+      const PREV = "◀ Previous page";
+      const NEXT = "Next page ▶";
 
       let searchQuery = "";
       let pageState = 0;
@@ -126,7 +126,7 @@ export default function (pi: ExtensionAPI) {
         }
 
         /*
-         * 페이지네이션
+         * Pagination
          */
         const pages: (typeof available)[][] = [];
 
@@ -159,7 +159,7 @@ export default function (pi: ExtensionAPI) {
         const selectOptions: string[] = [];
 
         /*
-         * 검색 옵션: 목록 첫 화면에만 표시
+         * Search option: shown on the first screen only
          */
         if (!searchQuery) {
           selectOptions.push(SEARCH);
@@ -191,8 +191,8 @@ export default function (pi: ExtensionAPI) {
 
         if (label === SEARCH) {
           const query = await ctx.ui.input(
-            "모델 이름/ID 검색",
-            "예: GPT, deepseek, qwen",
+            "Search model name/ID",
+            "e.g. GPT, deepseek, qwen",
           );
 
           if (!query) {
@@ -230,7 +230,7 @@ export default function (pi: ExtensionAPI) {
       }
 
       /*
-       * 모델 변경
+       * Apply model
        */
       const success = await pi.setModel(
         selected.model,
@@ -245,7 +245,7 @@ export default function (pi: ExtensionAPI) {
       }
 
       /*
-       * reasoning을 지원하지 않는 모델
+       * Models without reasoning support
        */
       if (!selected.model.reasoning) {
         pi.setThinkingLevel("off");
@@ -259,7 +259,7 @@ export default function (pi: ExtensionAPI) {
       }
 
       /*
-       * 모델별 지원 thinking level 확인
+       * Supported thinking levels for this model
        */
       const map = selected.model.thinkingLevelMap;
 
@@ -267,8 +267,8 @@ export default function (pi: ExtensionAPI) {
         THINKING_LEVELS.filter((level) => {
           if (!map) {
             /*
-             * thinkingLevelMap이 없는 모델은
-             * max를 제외한 일반 레벨만 제공
+             * Models without thinkingLevelMap
+             * only offer standard levels except max
              */
             return level !== "max";
           }
@@ -288,18 +288,17 @@ export default function (pi: ExtensionAPI) {
       }
 
       /*
-       * 현재 thinking level이 해당 모델에서도
-       * 지원되면 그대로 사용한다.
+       * Keep current thinking level if the model supports it
        */
       const currentLevel =
         pi.getThinkingLevel();
 
       /*
-       * 기본값 우선순위
+       * Default level priority
        *
-       * 1. 현재 level
+       * 1. current level
        * 2. medium
-       * 3. 지원되는 가장 높은 level
+       * 3. highest supported level
        */
       const defaultLevel =
         availableLevels.includes(currentLevel)
@@ -311,7 +310,7 @@ export default function (pi: ExtensionAPI) {
               ];
 
       /*
-       * Thinking Level 선택
+       * Choose thinking level
        */
       const thinking =
         await ctx.ui.select(
@@ -325,8 +324,8 @@ export default function (pi: ExtensionAPI) {
         );
 
       /*
-       * "medium · default" 같은 표시 문자열에서
-       * 실제 level만 추출한다.
+       * Extract the actual level from a label
+       * like "medium · default"
        */
       const finalThinking =
         thinking
