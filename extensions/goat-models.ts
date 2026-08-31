@@ -91,7 +91,7 @@ export default function (pi: ExtensionAPI) {
       const PREV = "◀ Previous page";
       const NEXT = "Next page ▶";
       const HEADER =
-        "INT = Intelligence · SPD = Tokens/s · $ = Input / Output (per 1M)";
+        "INT (pts) · SPD (tok/s) · $ = Input / Output (per 1M)";
 
       let searchQuery = "";
       let pageState = 0;
@@ -152,9 +152,13 @@ export default function (pi: ExtensionAPI) {
           .map(
             (m, i) =>
               `${String(offset + i + 1).padStart(2)}  ` +
-              `${m.name.padEnd(35)} ` +
-              `${m.intelligence.padStart(5)}  ` +
-              `${m.speed.padStart(5)}  ` +
+              `${m.name.padEnd(30)} ` +
+              `${(m.intelligence === "—"
+                ? "—"
+                : m.intelligence + " pts").padStart(8)}  ` +
+              `${(m.speed === "—"
+                ? "—"
+                : m.speed + " tok/s").padStart(11)}  ` +
               `${m.price}`,
           );
 
