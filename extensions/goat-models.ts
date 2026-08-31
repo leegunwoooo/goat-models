@@ -81,29 +81,71 @@ export default function (pi: ExtensionAPI) {
        * 페이지네이션:
        * 한 화면에 PAGE_SIZE개만 보여주고
        * 이전/다음 페이지로 이동하며 선택한다.
+       *
+       * 검색:
+       * 목록 첫 화면에서 "🔍 모델 검색"을 선택하면
+       * 이름/모델ID 기준 부분일치로 필터링한다.
        */
-      let page = 0;
+      const SEARCH = "🔍 모델 검색";
+      const RESET = "✖ 검색 초기화";
+      const PREV = "◀ 이전 페이지";
+      const NEXT = "다음 페이지 ▶";
 
-      const pages: (typeof available)[][] = [];
-
-      for (
-        let i = 0;
-        i < available.length;
-        i += PAGE_SIZE
-      ) {
-        pages.push(
-          available.slice(i, i + PAGE_SIZE),
-        );
-      }
-
+      let searchQuery = "";
+      let pageState = 0;
       let selected:
         | (typeof available)[number]
         | undefined;
 
+      const filtered = (): (typeof available)[] => {
+        if (!searchQuery) {
+          return available;
+        }
+
+        const q = searchQuery
+          .toLowerCase()
+          .trim();
+
+        return available.filter(
+          (m) =>
+            m.name.toLowerCase().includes(q) ||
+            m.modelId.toLowerCase().includes(q),
+        );
+      };
+
       while (!selected) {
+        const list = filtered();
+
+        if (list.length === 0) {
+          ctx.ui.notify(
+            `No models match "${searchQuery}".`,
+            "error",
+          );
+          searchQuery = "";
+          continue;
+        }
+
+        /*
+         * 페이지네이션
+         */
+        const pages: (typeof available)[][] = [];
+
+        for (
+          let i = 0;
+          i < list.length;
+          i += PAGE_SIZE
+        ) {
+          pages.push(list.slice(i, i + PAGE_SIZE));
+        }
+
+        const page = Math.min(
+          Math.max(pageState, 0),
+          pages.length - 1,
+        );
+
         const offset = page * PAGE_SIZE;
 
-        const options = available
+        const options = list
           .slice(offset, offset + PAGE_SIZE)
           .map(
             (m, i) =>
@@ -114,10 +156,16 @@ export default function (pi: ExtensionAPI) {
               `${m.price}`,
           );
 
-        const PREV = "◀ 이전 페이지";
-        const NEXT = "다음 페이지 ▶";
-
         const selectOptions: string[] = [];
+
+        /*
+         * 검색 옵션: 목록 첫 화면에만 표시
+         */
+        if (!searchQuery) {
+          selectOptions.push(SEARCH);
+        } else {
+          selectOptions.push(RESET);
+        }
 
         if (page > 0) {
           selectOptions.push(PREV);
@@ -130,7 +178,10 @@ export default function (pi: ExtensionAPI) {
         }
 
         const label = await ctx.ui.select(
-          `🐐 COMMAND CODE GOAT MODELS (${page + 1}/${pages.length})`,
+          `🐐 COMMAND CODE GOAT MODELS (${page + 1}/${pages.length})` +
+            (searchQuery
+              ? ` · "${searchQuery}"`
+              : ""),
           selectOptions,
         );
 
@@ -138,25 +189,44 @@ export default function (pi: ExtensionAPI) {
           return;
         }
 
+        if (label === SEARCH) {
+          const query = await ctx.ui.input(
+            "모델 이름/ID 검색",
+            "예: GPT, deepseek, qwen",
+          );
+
+          if (!query) {
+            continue;
+          }
+
+          searchQuery = query;
+          pageState = 0;
+          continue;
+        }
+
+        if (label === RESET) {
+          searchQuery = "";
+          pageState = 0;
+          continue;
+        }
+
         if (label === PREV) {
-          page -= 1;
+          pageState = page - 1;
           continue;
         }
 
         if (label === NEXT) {
-          page += 1;
+          pageState = page + 1;
           continue;
         }
 
-        const selectedIndex =
-          options.indexOf(label);
+        const selectedIndex = options.indexOf(label);
 
         if (selectedIndex === -1) {
           continue;
         }
 
-        selected =
-          available[offset + selectedIndex];
+        selected = list[offset + selectedIndex];
       }
 
       /*
