@@ -181,7 +181,8 @@ export default function (pi: ExtensionAPI) {
           `🐐 COMMAND CODE GOAT MODELS (${page + 1}/${pages.length})` +
             (searchQuery
               ? ` · "${searchQuery}"`
-              : ""),
+              : "") +
+            "\nINT = Intelligence · SPD = Tokens/s · $ = Input / Output (per 1M)",
           selectOptions,
         );
 
