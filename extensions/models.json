@@ -1,4 +1,5 @@
 [
+  { "name": "DeepSeek V4.1 Flash", "modelId": "deepseek/deepseek-v4.1-flash", "intelligence": "—", "speed": "—", "price": "$0.15 / $0.60" },
   { "name": "Tencent Hy4 Preview", "modelId": "tencent/hy4-preview", "intelligence": "—", "speed": "—", "price": "$0.834 / $2.501" },
   { "name": "GLM-5.3 Flash", "modelId": "z-ai/glm-5.3-flash", "intelligence": "57.5", "speed": "42", "price": "$0.15 / $0.50" },
   { "name": "Qwen 3.8 Flash", "modelId": "Qwen/Qwen3.8-Flash", "intelligence": "—", "speed": "—", "price": "$0.16 / $0.47" },
